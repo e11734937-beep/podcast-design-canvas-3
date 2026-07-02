@@ -199,6 +199,51 @@
     }
   });
 
+  // Imported transcript captions: the creator uploads a real WebVTT file during
+  // setup; we parse it into cues on the episode (app/captions.js), so captions
+  // survive preset and template switches and the preview/export draw whichever
+  // cue is active each frame. This imports captions — it does not transcribe.
+  const C = PDC.captions;
+  function setCaptionStatus(message, isError) {
+    const el = $("caption-status");
+    el.textContent = message || "";
+    el.classList.toggle("error", !!isError);
+    $("caption-clear").hidden = !C.hasCaptions(episode);
+  }
+  function refreshCaptionStatus() {
+    if (C.hasCaptions(episode)) {
+      const n = C.listCaptions(episode).length;
+      setCaptionStatus(n + " caption cue" + (n === 1 ? "" : "s") + " loaded.", false);
+    } else {
+      setCaptionStatus("", false);
+    }
+  }
+  $("caption-file").addEventListener("change", async function () {
+    const file = $("caption-file").files && $("caption-file").files[0];
+    if (!file) return;
+    let text = "";
+    try {
+      text = await file.text();
+    } catch (e) {
+      setCaptionStatus("Could not read the caption file.", true);
+      return;
+    }
+    const result = C.loadVtt(episode, text);
+    if (!result.ok) {
+      $("caption-file").value = "";
+      setCaptionStatus(result.error, true);
+      return;
+    }
+    refreshCaptionStatus();
+    preview.drawFrame();
+  });
+  $("caption-clear").addEventListener("click", function () {
+    C.clearCaptions(episode);
+    $("caption-file").value = "";
+    refreshCaptionStatus();
+    preview.drawFrame();
+  });
+
   // Scrub bar: jump the shared preview timeline to any time — scheduled
   // moments show or hide immediately to match the scrubbed position.
   const scrubEl = $("scrub");
@@ -380,6 +425,8 @@
     $("moment-end").value = "";
     showMomentError("");
     renderMomentList();
+    $("caption-file").value = "";
+    refreshCaptionStatus();
 
     $("export-progress").hidden = true;
     $("export-bar").style.width = "0%";
@@ -473,6 +520,7 @@
   SPEAKER_BUCKETS.forEach(updateBucketRow);
   syncAudioUi();
   renderMomentList();
+  refreshCaptionStatus();
   renderTemplates();
   refresh();
 })();

@@ -230,6 +230,49 @@ body {
 .transport .primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border: none; color: #fff; }
 .scope-note { margin-top: 14px; color: var(--muted); font-size: 12px; }
 
+/* Imported transcript captions (WebVTT upload during setup) */
+.captions-setup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+}
+.caption-upload {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  min-width: 0;
+}
+.caption-upload input[type="file"] { min-width: 0; color: var(--muted); font-size: 12px; }
+.caption-upload input[type="file"]::file-selector-button {
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.caption-clear {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.caption-clear:hover { color: var(--ink); border-color: var(--muted); }
+.caption-status { color: var(--ok); font-size: 12px; margin: 0; flex-basis: 100%; min-height: 14px; }
+.caption-status.error { color: #ff8b8b; }
+
 /* Saved custom layouts (selectable like presets) */
 .templates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
 .templates:empty { display: none; }

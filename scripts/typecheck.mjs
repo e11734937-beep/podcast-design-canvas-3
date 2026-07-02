@@ -26,6 +26,7 @@ const required = {
     "readinessReason",
     "MIN_SPEAKERS",
   ],
+  captions: ["parseVtt", "loadVtt", "setCaptions", "clearCaptions", "hasCaptions", "listCaptions", "activeCaptions", "captionAt"],
 };
 
 const missing = [];

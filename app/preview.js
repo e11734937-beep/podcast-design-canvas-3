@@ -197,9 +197,49 @@
       });
 
       drawActiveMoments(w, h);
+      drawActiveCaptions(w, h);
 
       canvasEl.dataset.preset = episodeRef.presetId;
       canvasEl.dataset.speakers = String(buckets.length);
+    }
+
+    // Imported transcript captions (app/captions.js) are painted as a
+    // bottom-centered subtitle band, over the composed layout, ONLY while the
+    // reference playback time is inside a cue's [start, end) range. Because
+    // export records this same canvas, the caption burns into the exported
+    // video at the same times. A solid dark backing band keeps the text legible
+    // in screenshots over any preset (Split / Stack / Spotlight) or template,
+    // and a minimum band width keeps it centered and readable for short cues.
+    function drawActiveCaptions(w, h) {
+      if (!PDC.captions || !episodeRef) return;
+      const text = PDC.captions.captionAt(episodeRef, referenceTime);
+      if (!text) return;
+      const lines = text.split("\n").slice(0, 3);
+
+      ctx.save();
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "center";
+      ctx.font = "600 " + Math.round(h * 0.05) + "px system-ui, sans-serif";
+      const lineH = Math.round(h * 0.07);
+      const maxTextW = w * 0.86;
+      let widest = 0;
+      lines.forEach(function (line) {
+        widest = Math.max(widest, Math.min(ctx.measureText(line).width, maxTextW));
+      });
+      const padX = Math.round(w * 0.02);
+      const padY = Math.round(h * 0.02);
+      const bandW = Math.min(w * 0.92, Math.max(Math.round(w * 0.5), Math.round(widest) + padX * 2));
+      const bandH = lines.length * lineH + padY * 2;
+      const bandX = Math.round((w - bandW) / 2);
+      const bandY = Math.round(h * 0.9 - bandH);
+
+      ctx.fillStyle = "rgba(5, 7, 12, 0.9)";
+      ctx.fillRect(bandX, bandY, bandW, bandH);
+      ctx.fillStyle = "#ffffff";
+      lines.forEach(function (line, idx) {
+        ctx.fillText(line, w / 2, bandY + padY + lineH * idx + lineH / 2, maxTextW);
+      });
+      ctx.restore();
     }
 
     // Timed visual moments are painted straight onto the stage canvas, over the

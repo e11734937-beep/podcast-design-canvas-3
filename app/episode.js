@@ -21,6 +21,10 @@
       // timeline — managed by app/moments.js, kept here so they belong to the
       // episode and survive preset/template switches.
       moments: [],
+      // Imported transcript caption cues ({ start, end, text }) parsed from an
+      // uploaded WebVTT file — managed by app/captions.js, kept here so they
+      // belong to the episode and survive preset/template switches.
+      captions: [],
       audioQuality: {
         leveling: "balanced",
         clarity: "balanced",
